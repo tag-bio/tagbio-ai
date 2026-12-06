@@ -116,7 +116,9 @@ Non-negotiable. Treat each as a hard constraint.
 
 3. **Never echo data values.** Report **counts, column names, dtypes, and structure** — not rows.
    Printing a `head()` of a patient table puts PHI in the transcript. Prefer `df.shape`,
-   `df.columns`, `value_counts()` on a non-identifying field, and aggregate summaries.
+   `df.columns`, `value_counts()` on a non-identifying field, and aggregate summaries. The
+   `fc-authoring` skill's `references/protected-data.md` has worked techniques (header-only layout
+   checks, column checks, recompute-and-count verification, reading rendered reports).
 
 4. **Treat extracts as sensitive.** A written CSV/parquet, a cached pickle, and a notebook's saved
    output cells all carry the data. Keep them out of git, out of shared directories, and clear

@@ -290,15 +290,43 @@ matches:
 |---|---|
 | `fc_csv_server` | local CSV/TSV files |
 | `fc_sql_server` | SQL databases — **and** CSV/TSV, so it is the superset for mixed sources |
-| `fc_s3_server` / `fc_gcp_server` / `fc_azure_server` | serving an archive stored in S3 / GCS / Azure Blob |
+| `fc_s3_server` / `fc_gcp_server` / `fc_azure_server` | archives and source files in S3 / GCS / Azure Blob |
 
 The clinic example uses `fc_csv_server`. (The jars are distributed under authorization; obtaining
 them is outside this skill.)
 
 `fc_csv_server` needs no extra configuration — it reads local files. **`fc_sql_server`
 additionally needs a SQL connection** (remote address + credentials), and the **cloud jars need
-their storage coordinates** (bucket + auth); these are supplied via the manifest (or on the CLI),
-not in the config itself.
+their storage settings** (below).
+
+### Cloud jar settings
+
+Each cloud jar works against one bucket (Azure: one Blob container). Put its settings at the top
+level of `manifest.json`, or pass them on the command line as `key=value`. If a setting appears in
+more than one place, the config JSON wins over the command line, which wins over the manifest.
+
+| setting | jar | value |
+|---|---|---|
+| `s3_bucket` | S3 | the bucket (required) |
+| `aws_auth` | S3 | path to a properties file with `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and optionally `AWS_DEFAULT_REGION`. Without it, the standard AWS credential chain (environment variables, profile, instance role). |
+| `aws_region` | S3 | the region when `aws_auth` is not set (with it, the file's `AWS_DEFAULT_REGION`); `us-west-2` if neither, with a WARN |
+| `gcp_bucket`, `gcp_project` | GCS | the bucket and its project (required) |
+| `gcp_auth` | GCS | path to a service-account key JSON (required) |
+| `azure_blob` | Azure | the Blob container (required) |
+| `azure_auth` | Azure | path to a properties file with `AZURE_ACCOUNT` and `AZURE_ACCOUNT_KEY` (required) |
+
+What the cloud jars do with them:
+
+- **`run_server`** downloads `archive` (the object's name in the bucket) to a temporary directory,
+  then serves it.
+- **`build_archive`** reads source files locally, like `fc_csv_server`. **`remote_data=true`**
+  (command line) reads them from the bucket instead: `data_dir` and the table paths name objects.
+- **`remote_archive=<object name>`** (manifest or command line) uploads the built archive to the
+  bucket; with `legacy_archive=true`, its UUID copy goes up too. Without it, the archive is written
+  locally.
+
+The credential files hold secrets: keep them outside the repo and pass their paths
+(`governance.md`).
 
 ## Scaling up: one file per table
 

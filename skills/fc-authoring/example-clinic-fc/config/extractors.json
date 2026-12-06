@@ -1,0 +1,9 @@
+// Extractors run before the build loads data (references/extractors.md). Each command gets data_dir as its
+// last argument; "outputs" are the files it writes that tables read, relative to data_dir.
+[
+  {
+    "name": "fetch_labs",
+    "command": "bash _preprocess/fetch_labs.sh",
+    "outputs": ["data/labs.csv"]
+  }
+]

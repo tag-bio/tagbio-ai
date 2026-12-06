@@ -52,6 +52,7 @@ model) and what to **serve** (the protocols), plus where the **archive** lives. 
     "config": "config/config.json",        // the data-model config (entities, parsers)
     "data_dir": "./",                       // base directory for CSV/TSV file paths
     "log": "build.log"                      // where the build writes its log
+    // "extractors": "config/extractors.json",            // optional — fetch/prepare files first; see extractors.md
     // "transformers": "config/transformers.json",        // optional — see transformers.md
     // "sql_connection": "../connection/connection.json"  // for SQL sources (configuration-and-sources.md)
   },
@@ -72,6 +73,10 @@ model) and what to **serve** (the protocols), plus where the **archive** lives. 
   `data_model` and skips `serve`; `run_server` loads the `archive` and skips `data_model`;
   `compile` validates both without loading data.
 - **`archive`** — the versioned, immutable output (`overview.md`).
+- **`assets`** (optional) — the directory holding asset images (protocol, argument-set and data
+  product thumbnails), relative to the working directory like `archive`. Defaults to `assets/`;
+  set it only if the images live elsewhere. An `asset` may name its file with or without this prefix.
+  From engine 2.106.0.
 - **`data_product_definition`** — the product's **identity**: `name` (the id used in URLs/API and to
   address it, e.g. `tbl(con, "fc-clinic")`) and `title` plus the **`entity_name_singular` /
   `entity_name_plural`** — the noun the **UI** uses when it labels and counts entities ("8

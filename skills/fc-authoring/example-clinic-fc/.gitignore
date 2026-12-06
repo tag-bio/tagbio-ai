@@ -11,6 +11,9 @@ _bp_report_out.ipynb
 **/__pycache__/
 protocols/plugins/_tmp_*.Rmd
 
+# Written by the fetch_labs extractor from deliveries/ (config/extractors.json).
+data/labs.csv
+
 # SQL variant: the SQLite DB is generated from the CSV/TSV sources by make_sqlite.sh.
 data/clinic.db
 

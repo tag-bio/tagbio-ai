@@ -5,6 +5,8 @@
 # Run from the example-clinic-fc/ directory.
 set -Eeuo pipefail
 
+# data/labs.csv comes from the fetch_labs extractor; produce it the same way here.
+bash _preprocess/fetch_labs.sh .
 db="data/clinic.db"
 rm -f "$db"
 

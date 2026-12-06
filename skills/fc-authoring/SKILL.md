@@ -87,12 +87,14 @@ The archive is the contract between the two planes: build writes it, serve reads
 | 11 | `references/cohort-builder.md` | The cohort builder — the key protocol to get right. |
 | 12 | `references/r.md` | R: ad-hoc queries against a product, and plugin authoring. |
 | 13 | `references/python.md` | Python: the same, in Python. |
-| 14 | `references/transformers.md` | Post-load computation and cross-product enrichment. |
-| 15 | `references/manifest.md` | The manifest — ties build + serve, where the archive lives, versioning. |
-| 16 | `references/preprocessing-and-rebuilds.md` | **Put the mess in preprocessing**: static config, stable file and archive names, provenance as data. |
+| 14 | `references/extractors.md` | Fetching and preparing source files: declared scripts the build runs before it loads data. |
+| 15 | `references/transformers.md` | Post-load computation and cross-product enrichment. |
+| 16 | `references/manifest.md` | The manifest — ties build + serve, where the archive lives, versioning. |
+| 17 | `references/preprocessing-and-rebuilds.md` | **Put the mess in preprocessing**: static config, stable file and archive names, provenance as data. |
 | — | `references/dev-loop.md` | **Practical, read early.** The edit→compile→build→serve→test loop. |
 | — | `references/testing.md` | The test JSON, when tests run, how failures surface. |
 | — | `references/governance.md` | Deployment, `run_server` auth, `auth_groups`, versioned deploys. |
+| — | `references/protected-data.md` | **Customer data:** diagnosing and verifying without seeing values (counts, headers, column checks, recomputation). |
 | — | `references/troubleshooting.md` | Reading `build.log`; "my collection didn't appear" checklists. |
 | — | `references/mcp.md` | Every FC is an MCP server at `/m`: how protocols become AI tools, and writing protocols that make good ones. |
 | — | `references/catalog-*.md` | Full enumerations of parser / table / data_function types — load on demand. |
@@ -153,6 +155,7 @@ hard constraint, not a suggestion.
 2. **Never echo data values.** Do not print, quote, log, or paste **data values** into your
    responses. Report on data at the level of counts, column names, and structure — not rows.
    Reading a patient CSV to "help debug" and then quoting a row puts PHI into the transcript.
+   `references/protected-data.md` shows how to debug and verify with counts and names only.
 
 3. **Treat build/serve artifacts as sensitive.** `_test_results/*` (rendered protocol output),
    `build.log` (can contain raw source values from a failing parser), and `data_dictionary.tsv`

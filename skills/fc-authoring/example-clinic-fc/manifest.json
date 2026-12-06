@@ -17,6 +17,8 @@
   "data_model": {
     "config": "config/config.json",
     "data_dir": "./",
+    // Pre-load extractors that fetch and prepare source files (see references/extractors.md).
+    "extractors": "config/extractors.json",
     // Post-load transformers that add computed collections (see references/transformers.md).
     "transformers": "config/transformers.json",
     "log": "build.log"

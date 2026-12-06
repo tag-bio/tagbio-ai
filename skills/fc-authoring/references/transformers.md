@@ -76,6 +76,13 @@ pointing at a transformer-set file — a JSON array of entries:
   `Encounter ID`, one value per encounter).
 - **`allow_null: true`** tolerates output rows whose entity key isn't in the build instead of
   aborting. The engine runs the entries **in order** after load.
+- On the `build_archive` command line, **`transformers=<file>`** replaces the manifest's list for
+  one build, and **`transformers=false`** skips transformers (e.g. while iterating on config).
+  Extractors, the matching pre-load stage, take the same two overrides (`extractors.md`).
+- **Logging:** each transformer's start and finish are INFO (shown on the console); the finish line,
+  with its time, is repeated in the HALF and POST summaries. The command and everything the script
+  prints (stdout and stderr, e.g. R's package messages) are DETAIL, in the build log file at
+  `verbosity=3`; a non-zero exit code, not stderr, is a failure, and the error carries the output.
 
 ## Example (clinic — shipped and runnable)
 

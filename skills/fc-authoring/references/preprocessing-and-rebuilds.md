@@ -46,6 +46,14 @@ convention they live in `_preprocess/` and are chained by one entry-point script
   comment in the download script. That keeps the history readable without making it part of the
   build.
 
+## Declare it as extractors
+
+List the preprocessing scripts as **extractors** in the manifest (`extractors.md`), and
+`build_archive` runs them before it loads data: one command rebuilds from the source, and a
+forgotten download can no longer turn into a build from stale files. Each script gets `data_dir`
+as its argument, so it never hard-codes where the data lives. Pass `extractors=false` to rebuild
+from the files already in place.
+
 ## Why it pays off
 
 - **Rebuilds are cheap and safe.** A rebuild is `download → prepare → build_archive`, with no

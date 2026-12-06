@@ -47,8 +47,9 @@ data (the example's `download` protocol uses it).
 ```
 
 - **`protocol_definition`** — metadata plus `argument_sets`: the parameters exposed to the user. It
-  can also carry an **`asset`** — a thumbnail image (a file in the FC's `assets/` directory) shown on
-  the app's tile in the UI; an **argument_set** can carry an `asset` too (`arguments.md`). And
+  can also carry an **`asset`** — a thumbnail image (a file in the FC's assets directory: `assets/`
+  unless the manifest's `assets` key names another) shown on the app's tile in the UI; an
+  **argument_set** can carry an `asset` too (`arguments.md`). And
   **access attributes**: **`groups`** (restrict who may run this protocol) and **`download_groups`**
   (restrict who may convert its result into a raw **download** — an export gate, so everyone can see a
   summary but only some can export rows). See `governance.md`.

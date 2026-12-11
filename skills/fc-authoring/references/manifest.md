@@ -64,6 +64,9 @@ model) and what to **serve** (the protocols), plus where the **archive** lives. 
     // "hide_failed_arguments": "true"      // see below
   },
 
+  // optional: the script that installs this FC's packages, for the environment check (below)
+  // "environment": "deploy/build-container.sh",
+
   // The immutable artifact that connects the two planes: build writes it, serve reads it.
   "archive": "archive.zip"
 }
@@ -72,6 +75,25 @@ model) and what to **serve** (the protocols), plus where the **archive** lives. 
 - **`data_model`** vs **`serve`** — the command gates which half is used: `build_archive` builds
   `data_model` and skips `serve`; `run_server` loads the `archive` and skips `data_model`;
   `compile` validates both without loading data.
+- **Build-time tests: `run_tests=` on the `build_archive` command line** (off when omitted;
+  `true`, `log` or `false`). When on, the build also compiles the `serve` block's `main` and,
+  **after the archive is written**, runs the auto-tests and registered tests against the newly
+  built data, just as a server does at startup, and only then writes the archive, with the result
+  recorded in its `manifest.json` (`archive.build_tests`: `run_tests`, `passed`, the `failed` test
+  names, `registered_tests`). `true` exits non-zero on a failure (the archive is still written, with
+  the failure recorded); `log` reports failures and exits zero. `serve.run_tests` never applies to a build. A build
+  with plugin tests needs `r_sdk=` / `python_sdk=`, like the serve script. Build tests validate the
+  **data**; serve tests still cover protocol changes that don't rebuild. From engine 2.106.3.
+- **`environment`** (optional): the script that installs the FC's packages, usually
+  `deploy/build-container.sh`. When set, `build_archive` first checks the active conda environment
+  against the script's `mamba install` / `conda install` lines (names, and simple version pins such
+  as `"r-dplyr<1.2"`), following nested scripts called by a literal path. If a package is missing or
+  the wrong version, the engine runs the script once (its output in the log at DETAIL) and checks
+  again; startup stops only if the script fails or packages are still missing, naming them. Run it in
+  the environment the FC uses: the check sees whichever conda environment is active. `run_server` doesn't check unless asked, so a production pod's startup is
+  unaffected. `check_environment=true|false` on the command line overrides either default. pip,
+  `install.packages` and downloaded binaries aren't checked, nor are nested scripts whose path
+  uses a shell variable. From engine 2.106.3.
 - **`archive`** — the versioned, immutable output (`overview.md`).
 - **`assets`** (optional) — the directory holding asset images (protocol, argument-set and data
   product thumbnails), relative to the working directory like `archive`. Defaults to `assets/`;

@@ -139,6 +139,19 @@ Put each app in **exactly one category**: the UI shows an app in only one sectio
 can hide it from the one you meant. Use tags for anything cross-cutting (a topic, a data source, "awaiting
 QC"); an app can carry any number of tags.
 
+**Declare both in `main.json`.** A category or tag is a name shared by a group of apps. Declared once in
+`main.json`, renaming it or moving an app between groups is one edit; declared inside each protocol, it is an
+edit per protocol. A protocol's `protocol_definition` can also carry a `tags` array (the engine merges it with
+`main.json`'s tags); keep that for the rare tag that belongs to one protocol alone. Don't set `category` in a
+`protocol_definition`.
+
+**Any client can use tags.** The FC answers `get_tags` (every tag on the apps the caller can see) and
+`get_protocols_for_tags` (the apps carrying given tags), and every protocol definition it serves carries its
+merged tags and category. The UI's tag filter is one such client; an agent looking for a certain kind of
+analysis is another (an `ml` tag on machine-learning apps, say). So a tag is the declarative way to mark apps.
+Don't encode that kind of meaning in protocol names: saved analyses re-run by protocol name, so a name can't
+change later without breaking them.
+
 **Generic apps are a fallback, not a supplement.** When `main.json` registers no protocols (`"protocols": []`),
 the engine serves fc-default's generic apps (download, categorical comparison, variable summary...) so the product
 has something to show. Once the FC has its own apps, register only those: don't add the generic

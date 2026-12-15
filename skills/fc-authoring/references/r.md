@@ -189,8 +189,13 @@ df_local <- tbl(local) %>% select(`Encounter ID`, `Blood Pressure = Systolic`) %
 - **A call to another FC must handle "unreachable", and the plugin decides what that means.** Wrap the
   pull (`tbl(tagConnect(token = parameters$token, host_url = parameters$host_url), "fc-x") %>%
   select(...) %>% collect()`) in `tryCatch` and show a note or a partial report when it fails. Startup
-  tests have no user: inside the cluster the SDK reaches the FC directly, elsewhere
-  the call fails with a `tagbio_remote_unavailable` error. In an Rmd, **end the chunk right after
+  tests have no user: the SDK reaches the other FC directly at the address the server's **`test_fc_url`**
+  argument gives (deployment config, e.g. `test_fc_url=http://{fc}.<namespace>:8000`); with none set,
+  the call fails with a `tagbio_remote_unavailable` error.
+- **Never connect to another FC by its own address.** Only by name, through the user's session, as
+  above: that route goes through the gateway, which checks the user's access. A direct address skips
+  that check, so the SDK refuses it in a plugin outside a server-run test (an unnamed `tagConnect()`
+  to a remote host stops with an error). Never hard-code an FC address in a plugin. In an Rmd, **end the chunk right after
   `knitr::knit_exit()`** -- it stops only after the current chunk, so code after it in the same chunk
   still runs.
 - Always `select(...)` the columns you want **before** `collect()`; a bare `collect()` returns

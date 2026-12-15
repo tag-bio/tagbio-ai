@@ -214,8 +214,12 @@ df = fc.df.select(
   `~/.tagbio.json` for that run (both SDKs).
 - **A call to another FC must handle "unreachable", and the plugin decides what that means.** Wrap the
   pull in `try` / `except` and write a note or a partial report when it fails. Startup tests have no
-  user: inside the cluster the SDK reaches the FC directly, elsewhere it raises
+  user: the SDK reaches the other FC directly at the address the server's **`test_fc_url`** argument
+  gives (deployment config, e.g. `test_fc_url=http://{fc}.<namespace>:8000`); with none set it raises
   `tagbiopy.request.RemoteFCUnavailable` (or a connection error if the FC is down).
+- **Never connect to another FC by its own address**, only by name through the user's session: that
+  route goes through the gateway, which checks the user's access. Never hard-code an FC address in a
+  plugin.
 - **Discover before you select:** `fc.data_dictionary()` lists every collection with
   the column names it arrives as, its type and kind (text, number, date, logical), entity counts, small
   categoricals' values and its collection sets (`tagbio-analysis` → `discover.md`). `fc.summary` (a

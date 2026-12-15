@@ -113,7 +113,8 @@ most important protocol to get right.
 
 A **top-level** protocol — an app the user launches directly — must be listed in the FC's **main
 file** (`main.json`), along with its tests. (The product's identity lives in the manifest,
-`manifest.md`.)
+`manifest.md`.) The main file can also list **`integrity_checks`**: unregistered,
+zero-argument protocols that check the data before the tests run (`testing.md`).
 
 ```jsonc
 {

@@ -2,13 +2,52 @@
 
 An **extractor** is a command the build runs **before it loads data**: a script that fetches a
 delivery and prepares the files the config reads. It is the declared form of the preprocessing
-step (`preprocessing-and-rebuilds.md`). Instead of scripts someone must remember to run before
-`build_archive`, the manifest lists them and the build runs them.
+step (`preprocessing-and-rebuilds.md`).
 
-Together with transformers they give the build three stages, **ETLT**: extractors fetch and
-prepare (**ET**), the config loads (**L**), transformers compute new collections after the load
-(**T**, `transformers.md`). Both are optional; an FC that reads files already in place needs
-neither. A SQL-backed table needs no extractor: its query already is the extraction.
+## What extractors are for
+
+Use an extractor for any step that has to happen to the source files before the config can read them:
+
+- **Getting data:** pulling a delivery from a bucket, an SFTP drop, an API or a shared folder, or
+  pulling from another deployed data product. A step that only fetches is a **puller**: the way a
+  flat-file input reaches the build instead of a file someone placed by hand.
+- **Formatting data:** unpacking an archive, converting a spreadsheet or a vendor format to CSV,
+  subsetting a large file to what the product needs, normalizing names, or running an analysis
+  pipeline whose result is a table the product serves.
+- **Declaring the outputs the config reads:** each extractor lists the files it writes for the
+  tables (`outputs`, below), named exactly as the config's tables name them. The build checks they
+  exist, so the contract between preprocessing and config is written down, not remembered.
+
+What they're usually **not** for:
+
+- **SQL queries.** A SQL-backed table already is the extraction: its query loads straight into the
+  data model, so the archive holds the only copy of the database's data. An extractor that exports
+  query results to files also works, but adds a step and leaves a copy that can be sensitive or go
+  stale. Use one when the joins and transforms are easier in R or Python than in SQL: select the raw
+  tables, then shape them in the script.
+- **Computing from the loaded data.** A new collection derived from what the product already holds is
+  a **transformer** (`transformers.md`), which runs after the load.
+
+Together with transformers they give the build three stages, **ETLT**: extractors fetch and prepare
+(**ET**), the config loads (**L**), transformers compute new collections after the load (**T**). Both
+are optional; an FC that reads files already in place needs neither.
+
+## Why declare them
+
+Extractors are the scripts you would write anyway. Listing them in the manifest is what changes
+things:
+
+- **Nothing to discover or remember.** The build runs them, in order, every time. A new developer,
+  a pipeline or an AI agent doesn't need to know which ad-hoc scripts to run, in what order, or when.
+- **One command builds the product.** `build_archive` fetches, prepares, loads and transforms (and
+  tests, with `run_tests=`). A CI pipeline needs no product-specific steps.
+- **Standard behaviour.** Every extractor gets `data_dir` the same way, logs the same way and fails
+  the build the same way, with its name.
+- **Testable.** Declared outputs are checked after each step, and a build that runs tests runs them on
+  the data the extractors produced, so a broken delivery or a changed format stops the build instead
+  of reaching the served product.
+- **Reproducible.** The scripts live in the repo beside the config they feed, and the archive is
+  built from what they produced.
 
 Extractors, `extractors=` and `transformers=false` need engine 2.106.0 or later.
 

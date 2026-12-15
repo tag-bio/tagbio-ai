@@ -114,9 +114,76 @@ reports.
       r_sdk=${TAGBIO_R_UTILS} python_sdk=${TAGBIO_PY} run_tests=true die=true
   ```
 
+- **Tests can also run as part of the archive build:** `build_archive run_tests=true` (or `log`) runs
+  the auto-tests and registered tests on the newly built data before the archive is written, and
+  records the result in the archive (details in `manifest.md`). It's off unless asked for, since a
+  developer may be rebuilding data while the apps are mid-change. It's most valuable in an automated
+  or scheduled build, where nobody watches a server start: the build itself then fails on data that
+  breaks an app, before anything is deployed.
 - Plugin tests need the **R/Python SDKs** on `r_sdk` / `python_sdk`, the SDK's **console scripts on
   `PATH`** (e.g. `connect_tagbio_py`), and every library the plugin imports installed in the
   environment / container (`governance.md` → `build-container.sh`), or the test fails at load.
+
+## Integrity checks: data gates that run first
+
+An **integrity check** is a protocol that checks the data rather than an app: for example, that every
+patient in this product exists in a sibling product. Checks are listed in the main file's
+**`integrity_checks`** array, beside `tests`:
+
+```jsonc
+{
+  "protocols":        [ ... ],
+  "tests":            [ ... ],
+  "integrity_checks": [ "protocols/integrity_checks/patient_parity_check.json" ]
+}
+```
+
+- **A check is an ordinary protocol file** (native or plugin) with **no mandatory arguments**. It is
+  parsed like any protocol but **never registered**: the API, the UI, MCP, auto-tests and test
+  coverage never see it. Its name must not clash with a registered protocol.
+- **On by default** whenever main lists checks: they exist to be run. Turn them off in the manifest
+  (`"integrity_checks": "false"` in `data_model` for builds, in `serve` for servers) or on the command
+  line (`integrity_checks=true|false`, which overrides the manifest). Only `true` or `false` is accepted.
+  A product whose checks read **other** products (e.g. siblings built together) usually turns them off
+  in `data_model`, so a dev build doesn't compare its new data with the deployed siblings; the pipeline
+  turns them on where the right siblings are serving.
+- **When:** after the data loads, **before the auto-tests and registered tests**, with the server still
+  localhost-only. **Fail fast:** a failed check means the data is wrong, so the server (or build) stops
+  without running the tests. In a build the archive is still written, and `archive.build_tests` lists the
+  failed check as `integrity check '<name>'`. A build without `run_tests` reads main only to run checks
+  it declares.
+- **Pass or fail:** a check fails when its protocol errors. A plugin check computes what it needs and
+  calls `stop()` (R) or raises (Python) with **counts only, never identifiers**. A native check can only
+  fail the way an auto-test does (a reference that doesn't compile or run); there are no value
+  assertions.
+- **Data:** the protocol's data functions give the plugin this product's data, as for any app. A check
+  reads **other** products through the SDK by name (`tbl(con, "fc-sibling")`). Checks run as test
+  requests, so the SDK reaches a named FC directly at the server's **`test_fc_url`** (below).
+- **Libraries** a check plugin uses go in the manifest's `environment` like any plugin's (they are then
+  in the production image too, unused there).
+- **Logging:** `*** STARTING INTEGRITY CHECKS *** (n)` and `*** INTEGRITY CHECKS COMPLETE *** (p passed,
+  f failed)` at INFO, the second with its time and to posterity; each check's result at DETAIL; failures
+  reported together at ERROR.
+
+### `test_fc_url`: how test runs reach other FCs
+
+Registered tests, auto-tests and integrity checks run with no user, so they can't go through the
+gateway that checks a user's access. A server's **`test_fc_url`** argument gives them a direct route,
+with `{fc}` where the other FC's name goes:
+
+```yaml
+# deploy/deployments.yml (or the FC's Helm values), alongside the other fcArgs
+fcArgs:
+  command: run_server
+  test_fc_url: "http://{fc}.tagbio-app.svc.cluster.local:8000"
+```
+
+It is deployment config, not manifest, because each environment has its own (a stage namespace gives
+its stage siblings). The engine hands it only to test requests, never to a user's request, and not as a
+plugin parameter, so plugin code can't pick it up. With none set, a test's call to another FC fails with
+a clear error (`tagbio_remote_unavailable` in R, `RemoteFCUnavailable` in Python).
+
+From engine 2.106.4 (SDKs: the next R and Python releases; older SDKs keep their built-in route).
 
 ## What pass and fail look like
 

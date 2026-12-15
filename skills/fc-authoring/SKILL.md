@@ -87,7 +87,7 @@ The archive is the contract between the two planes: build writes it, serve reads
 | 11 | `references/cohort-builder.md` | The cohort builder — the key protocol to get right. |
 | 12 | `references/r.md` | R: ad-hoc queries against a product, and plugin authoring. |
 | 13 | `references/python.md` | Python: the same, in Python. |
-| 14 | `references/extractors.md` | Fetching and preparing source files: declared scripts the build runs before it loads data. |
+| 14 | `references/extractors.md` | Fetching and preparing source files (pullers, format conversion, declared outputs): what extractors are for, why they belong in the manifest, how the build runs them. |
 | 15 | `references/transformers.md` | Post-load computation and cross-product enrichment. |
 | 16 | `references/manifest.md` | The manifest — ties build + serve, where the archive lives, versioning. |
 | 17 | `references/preprocessing-and-rebuilds.md` | **Put the mess in preprocessing**: static config, stable file and archive names, provenance as data. |

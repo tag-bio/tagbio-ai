@@ -58,7 +58,7 @@ parser: a `column`, an `operator`, and a `value`. Rows that don't match are drop
 ```
 
 (A `where` can sit on a **table** to filter its rows, or on an individual **parser** to filter just
-that parser's rows. Operators are the `categorical-match` set — `=`, `contains`, ranges, etc.,
+that parser's rows. Operators are the `categorical-match` set — `=`, `contains`, ranges, `null` / `not null`, etc.,
 `catalog-parser-types.md`.)
 
 > `where` and a second table definition over the same file are the idiomatic way to split one

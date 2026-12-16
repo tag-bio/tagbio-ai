@@ -8,7 +8,7 @@ working FC** — these appear less often and their options vary.
 | parser_type | Use it when… | Produces |
 |---|---|---|
 | `categorical-delimited` | one cell holds several values joined by a delimiter (`"A;B;C"`) | a **multi-valued** categorical collection, one value per split token |
-| `categorical-match` | a label depends on **matching** the raw value (equals, contains, range) rather than an exact remap | a categorical collection assigned by rule/operator (a richer `categorical-map`) |
+| `categorical-match` | a label depends on **matching** the raw value (equals, contains, range, or `null` / `not null` for an empty or filled raw value) rather than an exact remap | a categorical collection assigned by rule/operator (a richer `categorical-map`) |
 | `categorical-static` | every row should carry a **constant** label (e.g. an always-on "Has X" flag used as a stable denominator) | a categorical collection with one fixed value on every entity |
 | `categorical-transform` | a categorical value must be **derived** from a column (or columns) via a transformation | a categorical collection computed from the source |
 | `categorical-compound` | one categorical value must be **combined from multiple columns** via an `operator` (e.g. `" \| "`), often to build a compound key/label | a categorical collection merging several source columns |

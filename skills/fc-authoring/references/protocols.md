@@ -137,8 +137,9 @@ can filter by. Both map a name to a list of protocol paths:
 ```
 
 Put each app in **exactly one category**: the UI shows an app in only one section, so a second listing
-can hide it from the one you meant. Use tags for anything cross-cutting (a topic, a data source, "awaiting
-QC"); an app can carry any number of tags.
+can hide it from the one you meant. Use tags for any criteria to filter apps by: data type, data source,
+technology (R, Python, `ml`), algorithm, user role, or a status such as "awaiting QC". An app can carry any number of
+tags.
 
 **Declare both in `main.json`.** A category or tag is a name shared by a group of apps. Declared once in
 `main.json`, renaming it or moving an app between groups is one edit; declared inside each protocol, it is an

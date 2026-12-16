@@ -74,7 +74,7 @@ The manifest's `data_model.extractors` names a JSON list, the same shape as `tra
 - `mute_stdout` / `mute_stderr` work as for transformers.
 - **Logging:** each extractor's start and finish are INFO (shown on the console); the finish line,
   with its time and how many declared outputs are present and were rewritten this run, is repeated in
-  the HALF and POST summaries. The command and everything the script prints (stdout and stderr) are
+  the HALF summary (not the exit summary). The command and everything the script prints (stdout and stderr) are
   DETAIL, in the build log file at `verbosity=3`; a non-zero exit code, not stderr, is a failure, and
   the error carries the script's output. A declared output the run left unchanged is a WARN.
 

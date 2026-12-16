@@ -90,7 +90,7 @@ reports.
 
 > **Developer rule — when you author a new protocol, wire it into `main.json` completely:** register it
 > in **`protocols`**, place it in **exactly one `categories` collection** and its appropriate
-> **`tags`** (collections = app type, tags = data type — see `manifest.md`), **and** write its
+> **`tags`** (categories = app type; tags = any criteria to filter apps by, e.g. data type, technology, algorithm or user role — see `protocols.md`), **and** write its
 > **`tests/*.json`** *unless* it has **no arguments at all** or **only optional argument_sets** (those
 > auto-test). Everything else needs an explicit test, and
 > **`compile`'s test-coverage warning is your indicator** — `Insufficient test coverage … No test for

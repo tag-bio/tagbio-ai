@@ -32,6 +32,12 @@ protocols and arguments.
 { "data_function_type": "categorical", "collection": "Department" }
 ```
 
+Each categorical **variable** (level) is itself a set of entities: an entity is in it or not, and one entity can
+be in several levels of the same collection (it is not a one-value-per-row column). So "not null" for a variable
+is just the variable, and "not in it" is its `categorical-opposite` (`catalog-data-function-types.md`). Named
+without a level, the collection is the entities in **any** of its levels. No separate not-null filter is needed:
+a `filter` data function's operators, `not null` included, choose **levels** of a collection, not entities.
+
 **collection-set** — a whole `collection_set` at once, so a protocol can expose an entire tagged
 family of collections in one reference. By default it yields **all** collections in the collection set, of
 **every** data type:
@@ -52,6 +58,36 @@ type; a collection-set is not fundamentally a type filter. A misspelled `data_ty
   "data_type": "numeric"
 }
 ```
+
+**filter** — keeps the **collections or levels** of its `criteria` that pass its `filters`. It narrows
+what a protocol analyzes or offers (e.g. only the genes with high variance, only the levels whose name
+contains "BRAF"); it doesn't select entities by value. Each filter has a `filter_type`:
+
+| `filter_type` | Tests | Key attributes |
+|---|---|---|
+| `collection` | each collection's **name** | `operator` (categorical, below), `value` |
+| `categorical` (or `variable`) | each level's **name**, or with `annotation`, that level's annotation value | `operator` (categorical), `value`, optional `annotation` |
+| `numeric` (the default) | a statistic of each level: `count` (entities in the level, any collection type), or for numeric levels `mean`, `median`, `minimum`, `maximum`, `variance`, `iqr`, `geomean`, `count_nonzero`, `percentile_5/25/75/95` | `attribute`, `operator` (`>`, `>=`, `=`, `!=`, `<=`, `<`; default `>=`), and `value` or `percentile` |
+
+Categorical operators: `=`, `!=`, `contains`, `!contains`, `>`, `<`, `>=`, `<=`, `not null`, `null`, each also
+case-insensitive with a leading `_` (`_contains`, `_=`…). A `value` may be a list: one filter per item. With
+several filters, every `required` one (the default) must pass; otherwise at least one must. `value`,
+`percentile` and the operators can be argument references, so users can set them:
+
+```json
+{ "data_function_type": "filter",
+  "criteria": [ "protocols/argument_references/argument_reference_gene_selection.json" ],
+  "filters": { "filter_type": "numeric", "attribute": "variance", "operator": ">",
+               "percentile": "protocols/argument_references/argument_reference_variance_percentile.json" } }
+```
+
+**Matching on categorical values: build time or query time.**
+
+| Need | Use |
+|---|---|
+| A flag or row filter from a **raw source column** (including empty / not empty) | `categorical-match` **parser** at build time, operators as above incl. `null` / `not null` (`catalog-parser-types.md`) |
+| The levels whose **names** (or annotations) match a pattern | `filter` with `filter_type: "categorical"` |
+| The entities **in** a level, or **not** in it | the level itself, or its `categorical-opposite` |
 
 **bundle** — groups several data_functions into one reference, so a protocol consumes them
 together.

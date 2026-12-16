@@ -49,7 +49,7 @@ data model or the argument layer (`data-functions.md`). They live under
 | `set-operation` | a general set op (difference, etc.) — **rarely needed**; `set-intersection` and `set-union` already cover the two common cases |
 | `set-combinations` | combinatorial subsets across referenced sets |
 | `categorical-opposite` | the **complement** of a categorical set (NOT) — see the nuance below |
-| `filter` | a set filtered by a predicate/another reference |
+| `filter` | keeps the collections or levels of its criteria that pass its `filters` (names, annotations or statistics such as `count` and `variance`; `data-functions.md`). Not an entity filter |
 | `bundle` | groups several data_functions into one reference consumed together |
 | `categorical-batch` / `categorical-array` | apply/collect over **many** categorical references at once |
 

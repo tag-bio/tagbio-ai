@@ -133,9 +133,9 @@ protocol pick up all of them at once (a data_function can expand over the whole 
 
 - it **cannot disambiguate or segregate** collections — it provides no namespace, so it can
   never make two otherwise-colliding names coexist;
-- a single set tag may be applied to **both numeric and categorical** collections; the tag
+- a single collection-set tag may be applied to **both numeric and categorical** collections; the tag
   says nothing about type. Collections and collection_sets are **many-to-many** — a
-  collection may carry several set tags, and one set tags many collections.
+  collection may carry several collection-set tags, and one collection set tags many collections.
 
 Reach for a collection_set when a family of collections should be selectable or analyzable
 together — but treat it as a label, not a folder.

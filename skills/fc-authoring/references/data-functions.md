@@ -33,7 +33,7 @@ protocols and arguments.
 ```
 
 **collection-set** — a whole `collection_set` at once, so a protocol can expose an entire tagged
-family of collections in one reference. By default it yields **all** collections in the set, of
+family of collections in one reference. By default it yields **all** collections in the collection set, of
 **every** data type:
 
 ```json
@@ -164,7 +164,7 @@ enumeration — data-model types, the argument bridge, set algebra, and the `arg
 - **Naming a collection/variable that doesn't exist** (or a typo) — the build fails to compile
   the reference. Names must match the data model exactly.
 - **Adding `data_type` to a collection-set when you meant "all types"** — it's optional; omit it to
-  get every collection in the set. A misspelled value errors at compile; a valid but mismatched one
+  get every collection in the collection set. A misspelled value errors at compile; a valid but mismatched one
   yields an empty subset.
 - **Reinventing a reference** instead of reusing an existing data_function.
 - **A gsea score without a `background` on a `null_value` matrix.** Entities with no data are

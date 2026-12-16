@@ -15,7 +15,7 @@ only, no entity rows.
 # R
 dd <- tagDataDictionary(fc)
 attr(dd, "data_product")                               # name, title, entity names, entity_count
-tagDataDictionary(fc, collection_set = "Labs")         # just one set's collections
+tagDataDictionary(fc, collection_set = "Labs")         # just one collection set's collections
 tagDataDictionary(fc, collections = "Blood Pressure", variables = TRUE)   # one row per variable
 ```
 
@@ -242,7 +242,7 @@ that into a clear message.
 # R
 tagListDataProducts(con)          # every data product on the cluster: name, title, description, url
 tagListCollectionSets(fc)         # e.g. "Labs"
-fc |> select(`Encounter ID`, collection_set("Labs")) |> collect()   # every collection in a set
+fc |> select(`Encounter ID`, collection_set("Labs")) |> collect()   # every collection in a collection set
 fc |> filter(Department == "Cardiology") |> head(10) |> collect()   # 10 entities, not the whole pull
 fc |> select(Department) |> collect(factors = TRUE)                 # single-valued columns as factors
 ```

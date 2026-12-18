@@ -226,7 +226,7 @@ over the listed rows rather than assuming they're the full set.
 
 | flag | does |
 |---|---|
-| `verbosity=0..4` | log detail: 0 ERROR, 1 +WARN, 2 +INFO, 3 +DETAIL (default), 4 +DEBUG. Use 4 only while debugging a known problem — it is slow — and never commit it. Append `d` to see deprecation notices |
+| `verbosity=0..4` | log detail: 0 ERROR, 1 +WARN, 2 +INFO (default for run_server and build_archive), 3 +DETAIL (default for compile), 4 +DEBUG. Use 4 only while debugging a known problem — it is slow — and never commit it. Append `d` to see deprecation notices |
 | `die=true` | run all processes, then stop the server (one-shot builds/tests) |
 | `run_tests=false` | opt out of the registered tests (on by default via the manifest) |
 | `log=build.log` | send output to a file; the console still shows a short startup/shutdown summary |

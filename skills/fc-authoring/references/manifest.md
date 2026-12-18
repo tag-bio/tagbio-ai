@@ -64,8 +64,9 @@ model) and what to **serve** (the protocols), plus where the **archive** lives. 
     // "hide_failed_arguments": "true"      // see below
   },
 
-  // optional: the script that installs this FC's packages, for the environment check (below)
-  // "environment": "deploy/build-container.sh",
+  // the script that installs this FC's packages, for the environment check (below); required when
+  // plugins, extractors or transformers use R or Python packages
+  "environment": "deploy/build-container.sh",
 
   // The immutable artifact that connects the two planes: build writes it, serve reads it.
   "archive": "archive.zip"
@@ -84,14 +85,18 @@ model) and what to **serve** (the protocols), plus where the **archive** lives. 
   the failure recorded); `log` reports failures and exits zero. `serve.run_tests` never applies to a build. A build
   with plugin tests needs `r_sdk=` / `python_sdk=`, like the serve script. Build tests validate the
   **data**; serve tests still cover protocol changes that don't rebuild. From engine 2.106.3.
-- **`environment`** (optional): the script that installs the FC's packages, usually
-  `deploy/build-container.sh`. When set, `build_archive` first checks the active conda environment
+- **`environment`**: the script that installs the FC's packages, usually
+  `deploy/build-container.sh`. **Set it in every FC whose plugins, extractors or transformers use R or
+  Python packages** (beyond the standard library); leave it out only when nothing does. Without it, a package missing from a build or notebook
+  environment surfaces only as a failed test (`ModuleNotFoundError`, `there is no package called ...`). When set, `build_archive` first checks the active conda environment
   against the script's `mamba install` / `conda install` lines (names, and simple version pins such
   as `"r-dplyr<1.2"`), following nested scripts called by a literal path. If a package is missing or
   the wrong version, the engine runs the script once (its output in the log at DETAIL) and checks
   again; startup stops only if the script fails or packages are still missing, naming them. Run it in
   the environment the FC uses: the check sees whichever conda environment is active. `run_server` doesn't check unless asked, so a production pod's startup is
-  unaffected. `check_environment=true|false` on the command line overrides either default. pip,
+  unaffected. `check_environment=true|false` on the command line overrides either default; an FC served without
+  a build (e.g. one converted from an older archive) passes `check_environment=true` in its dev
+  `run_server` script so its test run gets the same check. pip,
   `install.packages` and downloaded binaries aren't checked, nor are nested scripts whose path
   uses a shell variable. From engine 2.106.3.
 - **`archive`** — the versioned, immutable output (`overview.md`).

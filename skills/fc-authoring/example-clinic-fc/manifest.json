@@ -30,5 +30,8 @@
     "run_tests": "true"
   },
 
+  // The script that installs this FC's R and Python packages; builds check the environment against it.
+  "environment": "deploy/build-container.sh",
+
   "archive": "archive.zip"
 }

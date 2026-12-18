@@ -191,7 +191,11 @@ df_local <- tbl(local) %>% select(`Encounter ID`, `Blood Pressure = Systolic`) %
   select(...) %>% collect()`) in `tryCatch` and show a note or a partial report when it fails. Startup
   tests have no user: the SDK reaches the other FC directly at the address the server's **`test_fc_url`**
   argument gives (deployment config, e.g. `test_fc_url=http://{fc}.<namespace>:8000`); with none set,
-  the call fails with a `tagbio_remote_unavailable` error.
+  the call fails with a `tagbio_remote_unavailable` error. That error comes from `tbl()` itself, so the
+  connection belongs **inside** the `tryCatch` with the pull; guarding only `collect()` still fails the test.
+- **Each run's working files get their own names.** An Rmd plugin that copies or edits a template, or writes
+  intermediate files, uses `tempfile()` for each one, never a fixed path in a shared directory: two runs at once
+  (two users, or builds testing in parallel on one machine) would overwrite each other's files.
 - **Never connect to another FC by its own address.** Only by name, through the user's session, as
   above: that route goes through the gateway, which checks the user's access. A direct address skips
   that check, so the SDK refuses it in a plugin outside a server-run test (an unnamed `tagConnect()`

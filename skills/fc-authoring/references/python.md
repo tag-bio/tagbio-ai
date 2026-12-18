@@ -134,7 +134,12 @@ run still spends time on:
 Use a notebook when the analysis is easiest to author and review as a notebook; use a plain function
 (with `tag_report` for the report page) when the app should respond quickly or runs often. Write the
 executed notebook to a temp file per run (as `plugin_bp_ipynb.py` does), not a fixed path: runs for
-different users can execute at the same time.
+different users can execute at the same time. The same goes for **every** working file, including a copy of a
+template notebook that the plugin edits before running it: a fixed name in the shared temp directory
+(`/tmp/report.ipynb`) is truncated by one run while another reads it, which shows up as an occasional
+`JSONDecodeError: Expecting value: line 1 column 1` on an empty file. Overlapping runs happen whenever two
+users run the app on one server, and whenever builds on one machine run their tests at the same time. Give each
+working file its own name (`tagbiopy.utils.create_temp_file`, or `tempfile.mkstemp`).
 
 ## Sharing code between plugins
 

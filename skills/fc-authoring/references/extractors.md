@@ -94,6 +94,20 @@ cp staging/assay.csv "$DATA_DIR/assay_by_visit.csv"
 Fail loudly (`set -euo pipefail`, `stop()` in R): a non-zero exit fails the build with the
 extractor's name.
 
+A few habits keep extractors honest:
+
+- **Fresh timestamps.** `tar -x`, `cp -p` and `rsync -a` keep each file's original modification time, so a
+  declared output written this run looks unchanged and gets the WARN. Use `tar -xm`, plain `cp`, or `touch`
+  the outputs.
+- **Skip an expensive step only when nothing it reads changed.** Keep a fingerprint (a checksum) of
+  everything the step reads (its code, its inputs, the definitions it uses) next to its outputs, and skip
+  when it matches. When anything changed, redo the whole step rather than part of it, so outputs made from
+  new data never mix with outputs made from old data.
+- **Write data, plus any QC report people review.** An extractor's outputs are the files tables read. A
+  report someone checks (row and subject counts against the previous delivery, attrition, per-layer
+  coverage) goes to a file next to the data. The script's printed output is DETAIL, so it isn't in a build
+  log below `verbosity=3`; don't rely on it.
+
 ## When they run
 
 - **`build_archive`** runs every extractor, in order, then loads the config. `run_server` (which

@@ -88,7 +88,7 @@ model) and what to **serve** (the protocols), plus where the **archive** lives. 
 - **`environment`**: the script that installs the FC's packages, usually
   `deploy/build-container.sh`. **Set it in every FC whose plugins, extractors or transformers use R or
   Python packages** (beyond the standard library); leave it out only when nothing does. Without it, a package missing from a build or notebook
-  environment surfaces only as a failed test (`ModuleNotFoundError`, `there is no package called ...`). When set, `build_archive` first checks the active conda environment
+  environment surfaces only as a failed test (`ModuleNotFoundError`, `there is no package called ...`). From engine 2.106.5, `compile` and `build_archive` WARN when the manifest names no `environment` but the FC registers R or Python plugins, or its extractors or transformers call `Rscript` or `python` directly. When set, `build_archive` first checks the active conda environment
   against the script's `mamba install` / `conda install` lines (names, and simple version pins such
   as `"r-dplyr<1.2"`), following nested scripts called by a literal path. If a package is missing or
   the wrong version, the engine runs the script once (its output in the log at DETAIL) and checks
@@ -99,6 +99,9 @@ model) and what to **serve** (the protocols), plus where the **archive** lives. 
   `run_server` script so its test run gets the same check. pip,
   `install.packages` and downloaded binaries aren't checked, nor are nested scripts whose path
   uses a shell variable. From engine 2.106.3.
+- **`requires`** (optional, rarely needed): minimum versions, e.g. `{"engine": "2.106.5", "python_sdk": "1.1.20"}`
+  (keys `engine`, `r_sdk`, `python_sdk`). Startup stops if the engine, or the installed SDK the plugins load,
+  is older. Most FCs leave it out. From engine 2.106.5; older engines ignore it.
 - **`archive`** — the versioned, immutable output (`overview.md`).
 - **`assets`** (optional) — the directory holding asset images (protocol, argument-set and data
   product thumbnails), relative to the working directory like `archive`. Defaults to `assets/`;

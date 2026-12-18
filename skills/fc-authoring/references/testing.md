@@ -185,6 +185,22 @@ a clear error (`tagbio_remote_unavailable` in R, `RemoteFCUnavailable` in Python
 
 From engine 2.106.4 (SDKs: the next R and Python releases; older SDKs keep their built-in route).
 
+### Plugins that need an external credential
+
+A plugin that calls a service needing its own credential (an LLM API key, a licensed database) checks for it
+first. Without it, the plugin writes a short report saying the service isn't available here, instead of
+failing. Its test then passes anywhere: on a developer's machine, in a build, on a server without the
+credential. The deployment that should run the real thing supplies the credential, e.g. as an environment
+variable in the pod. In Python:
+
+```python
+if not os.environ.get('OPENAI_API_KEY'):
+    with open(tag_result.path, 'w') as fh:
+        fh.write("<h3>Not available here</h3><p>This app uses an OpenAI model, and no API key is set "
+                 "in this environment.</p>")
+    return
+```
+
 ## What pass and fail look like
 
 A test today checks only **that the protocol does not fail**:

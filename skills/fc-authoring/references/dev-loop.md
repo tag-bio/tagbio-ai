@@ -147,6 +147,12 @@ report lines; confirm the collections you expect appear in the generated `data_d
 (`configuration-and-sources.md`), then QC the whole data model against it ("QC the data model with
 `data_dictionary.tsv`" below). Keep `verbosity=3` in committed scripts; see "Handy flags".
 
+**Heap (`-Xmx`).** Size it from the data, not a large default: the "Heap used" on the build's "All tables
+parsed" line is the model's peak, and about twice that is plenty. A JVM's `-Xmx` is what a machine or pod
+limit gets measured against, so an oversized one crowds out everything else on a shared machine. Extractors
+run before the data loads, while the heap is still small; transformers and plugin tests run after it, beside
+the peak heap, so leave room for their R or Python processes too.
+
 ### 3. `run_server` — serve the protocols locally
 
 ```bash
